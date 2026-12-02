@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Record Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">PYTHON DICTIONARY PROJECT</p>
+                <h1>Employee Records</h1>
+                <p class="subtitle">Add, update and manage employee details.</p>
+            </div>
+            <div class="count-card">
+                <span class="count">{{ employees|length }}</span>
+                <span>Employees</span>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="panel">
+            <h2>Add an employee</h2>
+            <form action="{{ url_for('add_employee') }}" method="POST" class="employee-form">
+                <input type="text" name="name" placeholder="Employee name" required>
+                <input type="text" name="department" placeholder="Department" required>
+                <input type="email" name="email" placeholder="Email address" required>
+                <input type="number" name="salary" placeholder="Salary" min="0" step="0.01" required>
+                <button type="submit" class="button primary">Add employee</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Employee list</h2>
+                <span class="muted">Edit details or remove a record</span>
+            </div>
+
+            {% if employees %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Email</th>
+                                <th>Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee_id, employee in employees.items() %}
+                            <tr>
+                                <td>#{{ employee.id }}</td>
+                                <td>
+                                    <form id="edit-{{ employee.id }}" action="{{ url_for('update_employee', employee_id=employee.id) }}" method="POST"></form>
+                                    <input form="edit-{{ employee.id }}" name="name" value="{{ employee.name }}" aria-label="Employee name" required>
+                                </td>
+                                <td><input form="edit-{{ employee.id }}" name="department" value="{{ employee.department }}" aria-label="Department" required></td>
+                                <td><input form="edit-{{ employee.id }}" type="email" name="email" value="{{ employee.email }}" aria-label="Email" required></td>
+                                <td><input form="edit-{{ employee.id }}" type="number" name="salary" min="0" step="0.01" value="{{ employee.salary }}" aria-label="Salary" required></td>
+                                <td class="actions">
+                                    <button form="edit-{{ employee.id }}" type="submit" class="button small primary">Update</button>
+                                    <form action="{{ url_for('delete_employee', employee_id=employee.id) }}" method="POST" onsubmit="return confirm('Delete this employee record?');">
+                                        <button type="submit" class="button small danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">＋</div>
+                    <h3>No employee records yet</h3>
+                    <p>Use the form above to add your first employee.</p>
+                </div>
+            {% endif %}
+        </section>
+        <footer>Built with Python, Flask, dictionaries and CSS</footer>
+    </main>
+</body>
+</html>
